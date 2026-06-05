@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Día a Día — Felix Abel Gutierrez</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:     #0D1B3E;
+    --navy2:    #152347;
+    --navy3:    #1C2F5E;
+    --navy4:    #243875;
+    --gold:     #C9A84C;
+    --gold2:    #E8C96A;
+    --white:    #FFFFFF;
+    --off:      #E8EAF0;
+    --gray:     #8A93A8;
+    --light:    #C5CAD9;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--off);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Prevent right click */
+  body { pointer-events: auto; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(36,56,117,0.6) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 20% 100%, rgba(201,168,76,0.08) 0%, transparent 60%);
+  }
+
+  .hero-noise {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 700px; }
+
+  .hero-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(72px, 12vw, 120px);
+    font-weight: 300;
+    line-height: 0.9;
+    color: var(--white);
+    letter-spacing: -2px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--gold);
+  }
+
+  .hero-subtitle {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--gray);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin: 28px 0 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .hero-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    margin: 0 auto 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+
+  .hero-author {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--light);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1s forwards;
+  }
+
+  .hero-businesses {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 20px;
+    margin-top: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.2s forwards;
+  }
+
+  .hero-biz {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  .hero-biz::after { content: '·'; margin-left: 20px; }
+  .hero-biz:last-child::after { content: ''; }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.6s forwards;
+  }
+  .scroll-hint span {
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+  .scroll-arrow {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: pulse 2s ease infinite;
+  }
+
+  /* ── SECTION BASE ── */
+  section {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 80px 24px;
+  }
+
+  .section-label {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 6vw, 52px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--white);
+    margin-bottom: 32px;
+  }
+
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  .body-text {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--light);
+    margin-bottom: 20px;
+  }
+
+  /* ── QUOTE ── */
+  .quote-block {
+    border-left: 2px solid var(--gold);
+    padding: 24px 32px;
+    margin: 48px 0;
+    background: rgba(36,56,117,0.3);
+    border-radius: 0 8px 8px 0;
+  }
+
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(22px, 4vw, 30px);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .quote-source {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 64px 0;
+  }
+  .divider-line { flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
+  .divider-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+
+  /* ── CARDS ── */
+  .cards { display: flex; flex-direction: column; gap: 12px; margin: 32px 0; }
+
+  .card {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    background: rgba(21,35,71,0.6);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .card:hover { border-color: rgba(201,168,76,0.3); }
+
+  .card-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(201,168,76,0.12);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .card-body { padding: 20px 24px; }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .card-sub {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .card-desc { font-size: 13px; line-height: 1.7; color: var(--light); }
+
+  /* ── TABLE ── */
+  .table-wrap { margin: 32px 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06); }
+
+  .table-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    background: var(--gold);
+    padding: 14px 20px;
+  }
+
+  .table-head span {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--navy);
+  }
+
+  .table-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.2s;
+  }
+
+  .table-row:nth-child(even) { background: rgba(255,255,255,0.02); }
+  .table-row:hover { background: rgba(201,168,76,0.06); }
+
+  .table-row span { font-size: 12px; line-height: 1.6; color: var(--light); }
+  .table-row span:first-child { font-weight: 500; color: var(--white); }
+  .table-row span:nth-child(2) { font-style: italic; color: var(--gray); }
+
+  /* ── LEVEL CARDS ── */
+  .level-cards { display: flex; flex-direction: column; gap: 10px; margin: 32px 0; }
+
+  .level-card {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .level-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gold);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--navy);
+    text-transform: uppercase;
+    text-align: center;
+    padding: 10px;
+  }
+
+  .level-body { padding: 18px 22px; background: rgba(21,35,71,0.5); }
+  .level-title { font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 4px; }
+  .level-sub { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .level-desc { font-size: 12px; line-height: 1.7; color: var(--light); }
+
+  /* ── ROUTINE ── */
+  .routine { display: flex; flex-direction: column; gap: 10px; margin: 32px 0; }
+
+  .routine-item {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: transform 0.2s;
+  }
+
+  .routine-item:hover { transform: translateX(4px); }
+
+  .routine-item.highlight { border-color: rgba(201,168,76,0.4); }
+
+  .routine-time {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(21,35,71,0.8);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--white);
+    text-align: center;
+    padding: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .routine-item.highlight .routine-time {
+    background: var(--gold);
+    color: var(--navy);
+  }
+
+  .routine-body { padding: 16px 22px; background: rgba(28,47,94,0.4); }
+  .routine-item.highlight .routine-body { background: rgba(201,168,76,0.08); }
+
+  .routine-title { font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 4px; }
+  .routine-sub { font-size: 10px; letter-spacing: 0.8px; color: var(--gold); margin-bottom: 6px; font-style: italic; }
+  .routine-desc { font-size: 12px; line-height: 1.6; color: var(--light); }
+  .routine-item.highlight .routine-title { color: var(--gold); font-size: 15px; }
+
+  /* ── CONTACT BLOCK ── */
+  .contact-block {
+    background: rgba(21,35,71,0.6);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    margin-top: 40px;
+  }
+
+  .contact-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+
+  .contact-desc { font-size: 14px; line-height: 1.8; color: var(--light); margin-bottom: 32px; }
+
+  .contact-items { display: flex; flex-direction: column; gap: 10px; max-width: 400px; margin: 0 auto; }
+
+  .contact-item {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .contact-key {
+    background: var(--gold);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px;
+    text-transform: uppercase;
+  }
+
+  .contact-val {
+    background: rgba(255,255,255,0.05);
+    font-size: 12px;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  /* ── SIGNATURE ── */
+  .signature-block { text-align: center; padding: 60px 24px; }
+
+  .sig-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .sig-roles { font-size: 10px; letter-spacing: 2px; color: var(--gray); text-transform: uppercase; line-height: 2; }
+
+  .sig-latin {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--gold);
+    margin-top: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 24px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.1);
+    text-transform: uppercase;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50%       { opacity: 1;   transform: scaleY(1.1); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .table-head, .table-row { grid-template-columns: 1fr; gap: 4px; }
+    .table-head span:not(:first-child), .table-row span:not(:first-child) { display: none; }
+  }
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-noise"></div>
+  <div class="hero-content">
+    <p class="hero-label">Guía del Emprendedor</p>
+    <h1 class="hero-title">DÍA<br><em>a</em><br>DÍA</h1>
+    <p class="hero-subtitle">La guía del emprendedor que no se rinde</p>
+    <div class="hero-line"></div>
+    <p class="hero-author">Felix Abel Gutierrez</p>
+    <div class="hero-businesses">
+      <span class="hero-biz">Xpulso.ai</span>
+      <span class="hero-biz">Cuban-Tex</span>
+      <span class="hero-biz">GrillSteam Pro</span>
+      <span class="hero-biz">QTS Logistics</span>
+      <span class="hero-biz">Cerveza Travel</span>
+      <span class="hero-biz">Nova Magnets</span>
+      <span class="hero-biz">West Lands Transport</span>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Leer guía</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</div>
+
+<!-- INTRO -->
+<section class="reveal">
+  <p class="section-label">Introducción</p>
+  <h2 class="section-title">Para ti, que todavía<br><em>no te rindes.</em></h2>
+  <p class="body-text">Este no es un libro de motivación vacía. No te voy a decir que "creas en ti mismo" y ya. Te voy a decir exactamente lo que hice yo cuando todo se derrumbó — y cómo me levanté con nada más que disciplina, claridad y decisiones tomadas día a día.</p>
+  <p class="body-text">Si estás leyendo esto, probablemente ya sabes lo que es trabajar duro sin ver resultados, tener ideas pero no saber por dónde empezar, o sentir que el tiempo nunca alcanza. Yo estuve ahí. Y salí.</p>
+  <div class="quote-block">
+    <p class="quote-text">"Este PDF es mi sistema. Simple, directo, probado."</p>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+<!-- CAP 1 -->
+<section class="reveal">
+  <p class="section-label">Capítulo 1</p>
+  <h2 class="section-title">El día que todo<br><em>se derrumbó.</em></h2>
+  <p class="body-text">En 2020 yo tenía todo planeado. Había entrado a la industria de los viajes con todo — energía, ilusión, clientes. Era un negocio con futuro. Entonces llegó el COVID-19.</p>
+  <p class="body-text">De la noche a la mañana, la industria entera se paralizó. No era un mes malo. Era el fin de un sector completo. Los vuelos cancelados, los hoteles cerrados, los clientes sin dinero. Todo lo que había construido — detenido.</p>
+  <div class="quote-block">
+    <p class="quote-text">"El negocio puede caer. El emprendedor no."</p>
+    <p class="quote-source">— Felix Abel Gutierrez</p>
+  </div>
+  <p class="body-text">Me reinventé. Abrí un multiservice de trámites migratorios y servicios para camiones en Texas. No era lo que tenía planeado. Pero era lo que el mercado necesitaba. Y funcionó.</p>
+  <p class="body-text">Hoy tengo 7 negocios activos. No porque soy especial. Sino porque aprendí a levantarme más rápido de lo que me caigo.</p>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+<!-- CAP 2 -->
+<section class="reveal">
+  <p class="section-label">Capítulo 2</p>
+  <h2 class="section-title">Mentalidad primero,<br><em>estrategia después.</em></h2>
+  <p class="body-text">La mayoría de los emprendedores buscan el "cómo" antes de tener claro el "por qué". Compran cursos, buscan mentores, estudian estrategias. Y a los 3 meses se rinden.</p>
+  <p class="body-text"><strong style="color:var(--white)">Porque sin la mentalidad correcta, cualquier estrategia falla.</strong></p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-num">01</div>
+      <div class="card-body">
+        <div class="card-title">Acepta el fracaso como información</div>
+        <div class="card-desc">El fracaso no es el final — es datos. Te dice qué no funciona para que encuentres qué sí.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-num">02</div>
+      <div class="card-body">
+        <div class="card-title">Disciplina sobre motivación</div>
+        <div class="card-desc">La motivación va y viene. La disciplina se construye. Lo que haces cuando no tienes ganas define quién eres.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-num">03</div>
+      <div class="card-body">
+        <div class="card-title">Velocidad sobre perfección</div>
+        <div class="card-desc">El plan perfecto que nunca se lanza vale cero. Lanza, mide, ajusta. Así funciona el mundo real.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+<!-- CAP 3 -->
+<section class="reveal">
+  <p class="section-label">Capítulo 3</p>
+  <h2 class="section-title">Por dónde empezar cuando<br><em>no sabes por dónde.</em></h2>
+  <p class="body-text">Esta es la pregunta que más me hacen. Y la respuesta siempre es la misma: empieza por lo que ya sabes hacer.</p>
+  <p class="body-text">No necesitas una idea revolucionaria. No necesitas mucho dinero. Necesitas resolver un problema real para alguien dispuesto a pagarte por resolverlo.</p>
+  <div class="table-wrap">
+    <div class="table-head">
+      <span>Tu habilidad</span>
+      <span>Pregunta clave</span>
+      <span>Ejemplo real</span>
+    </div>
+    <div class="table-row">
+      <span>Lo que sabes hacer</span>
+      <span>¿En qué eres bueno?</span>
+      <span>Trámites, ventas, cocina</span>
+    </div>
+    <div class="table-row">
+      <span>Lo que el mercado necesita</span>
+      <span>¿Qué problema existe?</span>
+      <span>Servicios migratorios</span>
+    </div>
+    <div class="table-row">
+      <span>Lo que puedes cobrar</span>
+      <span>¿Pagarían por esto?</span>
+      <span>Sí — hay demanda real</span>
+    </div>
+  </div>
+  <div class="quote-block">
+    <p class="quote-text">"Donde se cruzan esos 3 círculos está tu primer negocio."</p>
+    <p class="quote-source">No lo busques lejos — está en tu experiencia de vida.</p>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+<!-- CAP 4 -->
+<section class="reveal">
+  <p class="section-label">Capítulo 4</p>
+  <h2 class="section-title">Cómo manejar múltiples<br><em>negocios sin perder la cabeza.</em></h2>
+  <p class="body-text">La gente me pregunta cómo manejo 7 negocios a la vez. La respuesta honesta: no los manejo todos al mismo tiempo. Los tengo organizados en 3 niveles.</p>
+  <div class="level-cards">
+    <div class="level-card">
+      <div class="level-badge">Nivel 1</div>
+      <div class="level-body">
+        <div class="level-title">Generan caja</div>
+        <div class="level-sub">Atención diaria · 60% de tu energía</div>
+        <div class="level-desc">Tu fuente de ingresos principal. Requieren tu presencia activa todos los días.</div>
+      </div>
+    </div>
+    <div class="level-card">
+      <div class="level-badge">Nivel 2</div>
+      <div class="level-body">
+        <div class="level-title">Crecen solos</div>
+        <div class="level-sub">Atención semanal · 30% de tu energía</div>
+        <div class="level-desc">Ya tienen sistemas, equipos o automatizaciones. Revisas, decides y sigues.</div>
+      </div>
+    </div>
+    <div class="level-card">
+      <div class="level-badge">Nivel 3</div>
+      <div class="level-body">
+        <div class="level-title">En construcción</div>
+        <div class="level-sub">Atención mensual · 10% de tu energía</div>
+        <div class="level-desc">Proyectos que desarrollas sin prisa. Sin presión, hasta que estén listos para subir de nivel.</div>
+      </div>
+    </div>
+  </div>
+  <div class="quote-block">
+    <p class="quote-text">"La clave no es trabajar más. Es saber en qué nivel está cada negocio."</p>
+    <p class="quote-source">Ni más energía de la necesaria. Ni menos.</p>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+<!-- CAP 5 -->
+<section class="reveal">
+  <p class="section-label">Capítulo 5</p>
+  <h2 class="section-title">Automatiza tu vida antes<br><em>de que te consuma.</em></h2>
+  <p class="body-text">El mayor error que cometen los emprendedores es construir un negocio que depende 100% de ellos. Eso no es un negocio — es un empleo disfrazado.</p>
+  <p class="body-text" style="color:var(--white); font-weight:500;">La automatización no es para empresas grandes. Es para ti, hoy.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-num">01</div>
+      <div class="card-body">
+        <div class="card-title">Respuestas a clientes</div>
+        <div class="card-sub">WhatsApp · Instagram · Messenger</div>
+        <div class="card-desc">Usa ManyChat para responder preguntas frecuentes automáticamente. Recuperas horas enteras de tu día.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-num">02</div>
+      <div class="card-body">
+        <div class="card-title">Seguimiento de leads</div>
+        <div class="card-sub">Cada contacto sin seguimiento es dinero perdido</div>
+        <div class="card-desc">Un sistema automatizado hace el seguimiento por ti mientras duermes.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-num">03</div>
+      <div class="card-body">
+        <div class="card-title">Reportes y métricas</div>
+        <div class="card-sub">No puedes mejorar lo que no mides</div>
+        <div class="card-desc">Automatiza tus reportes semanales para saber cómo están tus números sin calcularlo manualmente.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+<!-- CAP 6 -->
+<section class="reveal">
+  <p class="section-label">Capítulo 6</p>
+  <h2 class="section-title">El sistema<br><em>Día a Día.</em></h2>
+  <p class="body-text">Los grandes resultados no vienen de grandes momentos. Vienen de pequeñas acciones repetidas todos los días con consistencia absoluta.</p>
+  <div class="routine">
+    <div class="routine-item">
+      <div class="routine-time">5:00 AM</div>
+      <div class="routine-body">
+        <div class="routine-title">Despertar — Regla 20/20/20</div>
+        <div class="routine-sub">20 min ejercicio · 20 min reflexión · 20 min aprendizaje</div>
+        <div class="routine-desc">El día se gana en la primera hora. Cuerpo, mente y conocimiento activados antes de que el mundo despierte.</div>
+      </div>
+    </div>
+    <div class="routine-item">
+      <div class="routine-time">6:00 AM</div>
+      <div class="routine-body">
+        <div class="routine-title">Bloque de trabajo profundo</div>
+        <div class="routine-sub">Sin teléfono · Sin distracciones · Máximo foco</div>
+        <div class="routine-desc">Las tareas más importantes del día se resuelven aquí. Si no las haces primero, no las harás.</div>
+      </div>
+    </div>
+    <div class="routine-item">
+      <div class="routine-time">8:00 AM</div>
+      <div class="routine-body">
+        <div class="routine-title">Mercado de valores de Nueva York</div>
+        <div class="routine-sub">Revisión de portafolio · Trades si el mercado da oportunidad</div>
+        <div class="routine-desc">Regla de oro: compra barato, vende con profit. No importa cuánto — siempre que sea ganancia, vas sumando. Día a Día.</div>
+      </div>
+    </div>
+    <div class="routine-item">
+      <div class="routine-time">9:00 AM</div>
+      <div class="routine-body">
+        <div class="routine-title">Ejecutar · Organizar · Resolver</div>
+        <div class="routine-sub">Los negocios, los clientes, las decisiones del día</div>
+        <div class="routine-desc">La energía está al máximo. Es el momento de atacar lo que mueve la aguja.</div>
+      </div>
+    </div>
+    <div class="routine-item">
+      <div class="routine-time">Tarde</div>
+      <div class="routine-body">
+        <div class="routine-title">Cerrar pendientes · Programar el mañana</div>
+        <div class="routine-sub">Revisar métricas · Dejar el día ordenado</div>
+        <div class="routine-desc">Lo que no cierras hoy te persigue mañana. Termina con claridad para empezar igual.</div>
+      </div>
+    </div>
+    <div class="routine-item highlight">
+      <div class="routine-time">Noche</div>
+      <div class="routine-body">
+        <div class="routine-title">Family Time</div>
+        <div class="routine-sub">Porque todo esto lo hago por ellos.</div>
+      </div>
+    </div>
+  </div>
+  <div class="quote-block">
+    <p class="quote-text">"Las grandes fortunas no se construyen en un día."</p>
+    <p class="quote-source">Se construyen día a día — decisión a decisión, ganancia a ganancia.</p>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+<!-- CIERRE -->
+<section class="reveal">
+  <p class="section-label">Para terminar</p>
+  <h2 class="section-title">Una última<br><em>cosa.</em></h2>
+  <p class="body-text">No te escribí esto para impresionarte. Te lo escribí porque yo necesité esta guía cuando empecé — y no existía.</p>
+  <p class="body-text">Si una sola idea de estas páginas te ayuda a tomar una decisión que cambie tu rumbo, esta guía habrá cumplido su propósito.</p>
+  <p class="body-text">El emprendimiento no es glamour. Es levantarte cuando nadie te ve, trabajar cuando nadie te aplaude, y seguir cuando todo dice que pares.</p>
+
+  <div class="contact-block">
+    <h3 class="contact-title">¿Quieres ir más lejos?</h3>
+    <p class="contact-desc">Si quieres que te ayude a automatizar tu negocio, lanzar el que tienes en mente, o simplemente hablar de emprendimiento — escríbeme directamente.</p>
+    <div class="contact-items">
+      <div class="contact-item">
+        <div class="contact-key">Instagram</div>
+        <div class="contact-val">@felixabelgutierrezsosa</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-key">Xpulso.ai</div>
+        <div class="contact-val">Automatización & Business Consulting</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNATURE -->
+<div class="signature-block reveal">
+  <div class="sig-name">Felix Abel Gutierrez</div>
+  <div class="sig-roles">
+    Fundador: Xpulso.ai · Cuban-Tex Spice Co · GrillSteam Pro · QTS Logistics LLC<br>
+    Co-Fundador: Cerveza Travel Group · Nova Magnets · West Lands Transport<br>
+    Houston, TX
+  </div>
+  <div class="sig-latin">Audentes fortuna iuvat</div>
+</div>
+
+<footer>© Felix Abel Gutierrez · Todos los derechos reservados · Prohibida su reproducción</footer>
+
+<script>
+  // Disable right click, copy, print
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('copy', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && ['p','s','c','u'].includes(e.key.toLowerCase())) e.preventDefault();
+    if (e.key === 'F12') e.preventDefault();
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
